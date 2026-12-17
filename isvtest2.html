@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevC 文宣部專案與輪值工作區</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: "Noto Serif TC", "Songti TC", "PMingLiU", "SimSun", serif !important;
+      font-weight: 700;
+    }
+    html {
+      font-size: 17.5px;
+    }
+    body {
+      background-color: #FAF8F4;
+      color: #3E3A35;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4EFE6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D4C8B4;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B8A992;
+    }
+  </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col select-none">
+
+  <!-- 頂部：三方視角即時體驗切換列 -->
+  <header class="h-10 bg-[#EDE6D8] border-b border-[#DFD4C1] px-4 flex items-center justify-between text-xs shrink-0 z-50">
+    <div class="flex items-center gap-2 overflow-x-auto">
+      <span class="text-[#7A6F5D] whitespace-nowrap">視角快速切換：</span>
+      <button onclick="quickSwitchRole('manager')" id="btn-role-manager"
+        class="px-2.5 py-1 rounded-md border border-[#CFC2AC] bg-white text-[#4A4238] hover:bg-[#F7F3EB] transition whitespace-nowrap">
+        1. 管理權限視角（家儀）
+      </button>
+      <button onclick="quickSwitchRole('member')" id="btn-role-member"
+        class="px-2.5 py-1 rounded-md border border-[#CFC2AC] bg-white text-[#4A4238] hover:bg-[#F7F3EB] transition whitespace-nowrap">
+        2. 一般文宣部員（祐琦）
+      </button>
+      <button onclick="quickSwitchRole('other')" id="btn-role-other"
+        class="px-2.5 py-1 rounded-md border border-[#CFC2AC] bg-white text-[#4A4238] hover:bg-[#F7F3EB] transition whitespace-nowrap">
+        3. 其他部員（總籌）
+      </button>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button onclick="openIdentityGate()"
+        class="px-2.5 py-1 rounded-md bg-[#6B5E4C] text-white hover:bg-[#574C3D] transition whitespace-nowrap">
+        重新認領身分
+      </button>
+    </div>
+  </header>
+
+  <!-- 主工作區容器 -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- 左側邊欄（可收合） -->
+    <aside id="left-sidebar" class="w-[235px] bg-[#F4EFE6] border-r border-[#DFD4C1] flex flex-col justify-between transition-all duration-200 shrink-0 overflow-hidden">
+      <div class="p-3 space-y-3 overflow-y-auto">
+        <!-- 收合按鈕與目前身分卡 -->
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#DFD4C1]">
+          <div id="sidebar-user-badge" class="flex items-center gap-2 min-w-0">
+            <span id="sidebar-avatar" class="w-8 h-8 rounded-full flex items-center justify-center text-sm border border-[#C8BBA6] shrink-0 bg-white">儀</span>
+            <div class="min-w-0 sidebar-label">
+              <div id="sidebar-user-name" class="text-sm text-[#3E3A35] truncate">家儀</div>
+              <div id="sidebar-user-role" class="text-[11px] text-[#7A6F5D] truncate">文宣部 · 管理權限</div>
+            </div>
+          </div>
+          <button onclick="toggleSidebar()" title="收起/展開側欄"
+            class="p-1.5 rounded-lg bg-white border border-[#DFD4C1] text-[#6B5E4C] hover:bg-[#EDE6D8] transition shrink-0">
+            <svg id="sidebar-toggle-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- 主導覽選單 -->
+        <nav class="space-y-1">
+          <button onclick="switchView('overview')" id="nav-overview"
+            class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm bg-white text-[#3E3A35] border border-[#D4C8B4] shadow-sm">
+            <span>📊</span>
+            <span class="sidebar-label truncate">進度總覽</span>
+          </button>
+          <button onclick="switchView('list')" id="nav-list"
+            class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-[#5C5346] hover:bg-[#EAE2D3] transition">
+            <span>📋</span>
+            <span class="sidebar-label truncate">委託列表</span>
+          </button>
+          <button onclick="switchView('board')" id="nav-board"
+            class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-[#5C5346] hover:bg-[#EAE2D3] transition">
+            <span>🗂️</span>
+            <span class="sidebar-label truncate">委託狀態</span>
+          </button>
+        </nav>
+
+        <!-- 快速篩選 -->
+        <div class="pt-2 border-t border-[#DFD4C1] space-y-1">
+          <div class="px-2 text-[11px] text-[#8C7F6A] sidebar-label">項目篩選</div>
+          <button onclick="setTaskFilter('all')" id="filter-all"
+            class="filter-item w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs bg-[#E6DEC8] text-[#3E3A35]">
+            <span class="sidebar-label truncate">全部項目</span>
+            <span id="count-all" class="px-1.5 py-0.5 rounded-full bg-white text-[11px]">0</span>
+          </button>
+          <button onclick="setTaskFilter('in_progress')" id="filter-in_progress"
+            class="filter-item w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs text-[#5C5346] hover:bg-[#EAE2D3]">
+            <span class="sidebar-label truncate">進行中</span>
+            <span id="count-in_progress" class="px-1.5 py-0.5 rounded-full bg-white text-[11px]">0</span>
+          </button>
+          <button onclick="setTaskFilter('completed')" id="filter-completed"
+            class="filter-item w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs text-[#5C5346] hover:bg-[#EAE2D3]">
+            <span class="sidebar-label truncate">已完成</span>
+            <span id="count-completed" class="px-1.5 py-0.5 rounded-full bg-white text-[11px]">0</span>
+          </button>
+          <button onclick="setTaskFilter('ig_needed')" id="filter-ig_needed"
+            class="filter-item w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs text-[#8A4F63] hover:bg-[#EAE2D3]">
+            <span class="sidebar-label truncate">📸 需 IG 發文</span>
+            <span id="count-ig_needed" class="px-1.5 py-0.5 rounded-full bg-white text-[11px]">0</span>
+          </button>
+        </div>
+
+        <!-- 社群交流頻道 -->
+        <div class="pt-2 border-t border-[#DFD4C1] space-y-1">
+          <div class="px-2 text-[11px] text-[#8C7F6A] sidebar-label">交流頻道（可 @Tag）</div>
+          <button onclick="switchView('chat')" id="nav-chat"
+            class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-[#5C5346] hover:bg-[#EAE2D3] transition">
+            <span>💬</span>
+            <span class="sidebar-label truncate">閒聊區</span>
+          </button>
+          <button onclick="switchView('forum')" id="nav-forum"
+            class="nav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-[#5C5346] hover:bg-[#EAE2D3] transition">
+            <span>📌</span>
+            <span class="sidebar-label truncate">討論區</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 底部功能區：個人設定與管理員總覽 -->
+      <div class="p-3 border-t border-[#DFD4C1] space-y-1.5 bg-[#EFE8DA]">
+        <button onclick="openPersonalSettings()"
+          class="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs bg-white border border-[#D4C8B4] text-[#4A4238] hover:bg-[#F7F3EB] transition">
+          <span>⚙️</span>
+          <span class="sidebar-label truncate">個人設定</span>
+        </button>
+        <button id="btn-manager-center" onclick="openManagerCenter()"
+          class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs bg-[#6B5E4C] text-white hover:bg-[#574C3D] transition">
+          <span class="flex items-center gap-2 truncate">
+            <span>🛡️</span>
+            <span class="sidebar-label truncate">審核與成員設定</span>
+          </span>
+          <span id="pending-badge" class="px-1.5 py-0.5 rounded-full bg-[#C97B7B] text-white text-[10px]">1</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 右側主內容區 -->
+    <main class="flex-1 flex flex-col overflow-hidden bg-[#FAF8F4]">
+
+      <!-- 頂部工具列 -->
+      <div class="h-14 bg-white border-b border-[#E5DEC9] px-5 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <h1 id="main-view-title" class="text-lg text-[#3E3A35] truncate">進度總覽</h1>
+          <span id="active-member-filter-tag" class="hidden items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs bg-[#F4EFE6] border border-[#D4C8B4] text-[#5C5346]">
+            <span id="active-member-filter-text">篩選：全部</span>
+            <button onclick="clearMemberFilter()" class="text-[#8C7F6A] hover:text-[#3E3A35]">✕</button>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <!-- 提醒鈴鐺 -->
+          <div class="relative">
+            <button onclick="toggleNotificationPopover()"
+              class="p-2 rounded-xl bg-[#FAF8F4] border border-[#DFD4C1] text-[#5C5346] hover:bg-[#F4EFE6] transition relative"
+              title="系統提醒中心">
+              <span>🔔</span>
+              <span id="notif-unread-dot" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#C97B7B] text-white text-[10px] flex items-center justify-center">2</span>
+            </button>
+            <div id="notif-popover" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-[#DFD4C1] z-50 overflow-hidden">
+              <div class="px-4 py-2.5 bg-[#F4EFE6] border-b border-[#DFD4C1] flex items-center justify-between">
+                <span class="text-xs text-[#3E3A35]">系統提醒通知中心</span>
+                <button onclick="markAllNotifsRead()" class="text-[11px] text-[#7A6F5D] hover:underline">全部已讀</button>
+              </div>
+              <div id="notif-list" class="max-h-72 overflow-y-auto divide-y divide-[#F0EAE0]"></div>
+            </div>
+          </div>
+
+          <!-- 新增按鈕 -->
+          <button onclick="openTaskDrawer()"
+            class="px-4 py-2 rounded-xl bg-[#6B5E4C] text-white text-sm hover:bg-[#574C3D] transition flex items-center gap-1.5 shadow-sm">
+            <span>＋</span>
+            <span>新增</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 動態主視圖區塊 -->
+      <div id="workspace-content" class="flex-1 overflow-y-auto p-5 space-y-5"></div>
+    </main>
+  </div>
+
+  <!-- 1. 兩階段中文驗證碼身分認領大廳 -->
+  <div id="identity-gate-modal" class="fixed inset-0 top-10 bg-[#3E3A35]/45 backdrop-blur-xs z-40 flex items-center justify-center p-4">
+    <div class="bg-[#FAF8F4] border border-[#D4C8B4] rounded-2xl shadow-2xl w-full max-w-xl p-6 space-y-5">
+      <div class="text-center space-y-1">
+        <h2 class="text-xl text-[#3E3A35]">DevC 文宣部專案工作區 · 身分認領</h2>
+        <p class="text-xs text-[#7A6F5D]">請先輸入通行驗證碼解鎖角色選項（支援中文輸入法）</p>
+      </div>
+
+      <div class="bg-white p-4 rounded-xl border border-[#DFD4C1] space-y-2.5">
+        <label class="block text-xs text-[#5C5346]">第一關：全員通行驗證碼</label>
+        <div class="flex gap-2">
+          <input type="text" id="gate-passcode-1" lang="zh-Hant" placeholder="請輸入通行驗證碼..."
+            onkeydown="if(event.key==='Enter' && !event.isComposing) verifyStage1()"
+            class="flex-1 px-3 py-2 rounded-xl border border-[#D4C8B4] bg-[#FAF8F4] text-sm focus:outline-none focus:border-[#6B5E4C]" />
+          <button onclick="verifyStage1()"
+            class="px-4 py-2 rounded-xl bg-[#6B5E4C] text-white text-sm hover:bg-[#574C3D] transition shrink-0">
+            驗證解鎖
+          </button>
+        </div>
+        <div id="stage1-msg" class="text-xs text-[#B85C5C] hidden">驗證碼不正確，請再試一次。</div>
+      </div>
+
+      <div id="stage2-roles" class="hidden space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="selectGateCategory('pr')" id="card-cat-pr"
+            class="p-4 rounded-xl border-2 border-[#D4C8B4] bg-white hover:bg-[#F4EFE6] text-center transition">
+            <div class="text-base text-[#3E3A35]">文宣部員</div>
+          </button>
+          <button onclick="selectGateCategory('other')" id="card-cat-other"
+            class="p-4 rounded-xl border-2 border-[#D4C8B4] bg-white hover:bg-[#F4EFE6] text-center transition">
+            <div class="text-base text-[#3E3A35]">其他部員</div>
+            <div class="text-xs text-[#7A6F5D] mt-0.5">總籌、活動、文化部請點這</div>
+          </button>
+        </div>
+
+        <div id="form-gate-pr" class="hidden bg-white p-4 rounded-xl border border-[#DFD4C1] space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-[#5C5346] mb-1">選擇你的名字</label>
+              <select id="gate-pr-name" class="w-full px-3 py-2 rounded-xl border border-[#D4C8B4] bg-[#FAF8F4] text-sm">
+                <option value="家儀">家儀</option>
+                <option value="子涵">子涵</option>
+                <option value="祐琦">祐琦</option>
+                <option value="佳峻">佳峻</option>
+                <option value="昀庭">昀庭</option>
+                <option value="華萱">華萱</option>
+                <option value="梓茗">梓茗</option>
+                <option value="儀軒">儀軒</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-[#5C5346] mb-1">通知用 Email *</label>
+              <input type="email" id="gate-pr-email" placeholder="example@mail.com"
+                class="w-full px-3 py-2 rounded-xl border border-[#D4C8B4] bg-[#FAF8F4] text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs text-[#5C5346] mb-1">第二關：文宣部專屬驗證碼 *</label>
+            <input type="text" id="gate-pr-passcode2" lang="zh-Hant" placeholder="請輸入文宣部驗證碼..."
+              onkeydown="if(event.key==='Enter' && !event.isComposing) submitPrClaim()"
+              class="w-full px-3 py-2 rounded-xl border border-[#D4C8B4] bg-[#FAF8F4] text-sm" />
+          </div>
+          <div id="pr-claim-error" class="text-xs text-[#B85C5C] hidden"></div>
+          <button onclick="submitPrClaim()"
+            class="w-full py-2.5 rounded-xl bg-[#6B5E4C] text-white text-sm hover:bg-[#574C3D] transition">
+            完成驗證並進入工作區
+          </button>
+        </div>
+
+        <div id="form-gate-other" class="hidden bg-white p-4 rounded-xl border border-[#DFD4C1] space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs text-[#5C5346] mb-1">所屬部門</label>
+              <select id="gate-other-dept" class="w-full px-3 py-2 rounded-xl border border-[#D4C8B4] bg-[#FAF8F4] text-sm">
+                <option value="總籌">總籌</option>
+                <option value="活動">活動</option>
+                <option value="文化部">文化部</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-[#5C5346] mb-1">你的名字 *</label>
+              <input type="text" id="gate-other-name" placeholder="請輸入姓名"
+                class="w-full px-3 py-2 rounded-xl border border-[#D4C8B4] bg-[#FAF8F4] text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-[#5C5346] mb-1">通知用 Email *</label>
+              <input type="email" id="gate-other-email" placeholder="example@mail.com"
+                class="w-full px-3 py-2 rounded-xl border border-[#D4C8B4] bg-[#FAF8F4] text-sm" />
+            </div>
+          </div>
+          <div id="other-claim-error" class="text-xs text-[#B85C5C] hidden"></div>
+          <button onclick="submitOtherClaim()"
+            class="w-full py-2.5 rounded-xl bg-[#6B5E4C] text-white text-sm hover:bg-[#574C3D] transition">
+            送出登記並進入工作區
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 新增 / 編輯任務抽屜 -->
+  <div id="task-drawer-backdrop" class="hidden fixed inset-0 top-10 bg-[#3E3A35]/40 z-40 flex justify-end">
+    <div id="task-drawer-panel" class="w-full max-w-xl bg-[#FAF8F4] h-full border-l border-[#D4C8B4] shadow-2xl flex flex-col overflow-hidden transition-all duration-200">
+      <div class="px-5 py-3.5 bg-white border-b border-[#E5DEC9] flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <h3 id="drawer-title" class="text-base text-[#3E3A35]">新增任務項目</h3>
+          <button onclick="toggleDrawerFullscreen()" id="btn-drawer-fullscreen"
+            class="px-2.5 py-1 rounded-lg bg-[#F4EFE6] border border-[#D4C8B4] text-xs text-[#5C5346] hover:bg-[#EAE2D3] transition">
+            ⛶ 放大全螢幕
+          </button>
+        </div>
+        <button onclick="closeTaskDrawer()" class="p-1.5 rounded-lg text-[#7A6F5D] hover:bg-[#F4EFE6]">✕</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+        <input type="hidden" id="task-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs text-[#5C5346] mb-1">項目名稱 *</label>
+            <input type="text" id="task-title" placeholder="例如：春季迎新主視覺海報設計"
+              class="w-full px-3 py-2 rounded-xl border border-[#D4C8B4] bg-white text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs text-[#5C5346] mb-1">狀態</label>
+            <select id="task-status" class="w-full px-3 py-2 rounded-xl border border-[#D4C8B4] bg-white text-sm">
+              <option value="in_progress">進行中</option>
+              <option value="completed">已完成</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs text-[#5C5346] mb-1">負責人（文宣部）</label>
+            <select id="task-assignee" class="w-full px-3 py-2 rounded-xl border border-[#D4C8B4] bg-white text-sm">
+              <option value="家儀">家儀</option>
+              <option value="子涵">子涵</option>
+              <option value="祐琦">祐琦</option>
+              <option value="佳峻">佳峻</option>
+              <option value="昀庭">昀庭</option>
+              <option value="華萱">華萱</option>
+              <option value="梓茗">梓茗</option>
+              <option value="儀軒">儀軒</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs text-[#5C5346] mb-1">截止日期（日曆與時間） *</label>
+            <input type="datetime-local" id="task-deadline"
+              class="w-full px-3 py-2 rounded-xl border border-[#D4C8B4] bg-white text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs text-[#5C5346] mb-1">委託人</label>
+            <input type="text" id="task-requester" placeholder="委託人或部門名稱"
+              class="w-full px-3 py-2 rounded-xl border border-[#D4C8B4] bg-white text-sm" />
+          </div>
+        </div>
+
+        <!-- 所有人皆可填寫 IG 是否需要發文，勾選「是」時提醒子涵 -->
+        <div id="drawer-ig-section" class="p-3.5 rounded-xl bg-white border border-[#DFD4C1] space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-[#8A4F63] mb-1">IG 是否需要發文</label>
+              <select id="task-ig-needed" onchange="toggleIgDateInput()" class="w-full px-3 py-2 rounded-xl border border-[#D4C8B4] bg-[#FAF8F4] text-sm">
+                <option value="no">否</option>
+                <option value="yes">是</option>
+              </select>
+            </div>
+            <div id="task-ig-time-wrap" class="hidden">
+              <label class="block text-xs text-[#8A4F63] mb-1">預計 IG 發文時間</label>
+              <input type="datetime-local" id="task-ig-time"
+                class="w-full px-3 py-2 rounded-xl border border-[#D4C8B4] bg-[#FAF8F4] text-sm" />
+            </div>
+          </div>
+          <div class="text-[11px] text-[#8A4F63]">選擇「是」並儲存後，系統將自動發送提醒給子涵。</div>
+        </div>
+
+        <!-- 說明檔案（Word 或網址） -->
+        <div class="p-3.5 rounded-xl bg-white border border-[#DFD4C1] space-y-2.5">
+          <label class="block text-xs text-[#5C5346]">說明檔案（可附上 Word 檔或雲端網址）</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input type="file" id="task-brief-file" accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              class="text-xs text-[#5C5346] file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#F4EFE6] file:text-[#3E3A35]" />
+            <input type="url" id="task-brief-url" placeholder="或貼上說明文件網址 https://..."
+              class="px-3 py-1.5 rounded-xl border border-[#D4C8B4] bg-[#FAF8F4] text-xs" />
+          </div>
+          <div id="current-brief-display" class="text-xs text-[#7A6F5D]"></div>
+        </div>
+
+        <!-- 完成檔案（PDF 或網址） -->
+        <div class="p-3.5 rounded-xl bg-white border border-[#DFD4C1] space-y-2.5">
+          <label class="block text-xs text-[#5C5346]">完成檔案（可附上 PDF 檔或作品網址）</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input type="file" id="task-final-file" accept=".pdf,application/pdf"
+              class="text-xs text-[#5C5346] file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[#F4EFE6] file:text-[#3E3A35]" />
+            <input type="url" id="task-final-url" placeholder="或貼上完成檔案網址 https://..."
+              class="px-3 py-1.5 rounded-xl border border-[#D4C8B4] bg-[#FAF8F4] text-xs" />
+          </div>
+          <div id="current-final-display" class="text-xs text-[#7A6F5D]"></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-white border-t border-[#E5DEC9] flex items-center justify-between shrink-0">
+        <button id="btn-delete-task" onclick="deleteCurrentTask()" class="hidden px-3 py-2 rounded-xl text-xs text-[#B85C5C] hover:bg-[#FDF2F2]">
+          刪除任務
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button onclick="closeTaskDrawer()" class="px-4 py-2 rounded-xl border border-[#D4C8B4] text-xs text-[#5C5346] hover:bg-[#F4EFE6]">
+            取消
+          </button>
+          <button onclick="saveTask()" class="px-5 py-2 rounded-xl bg-[#6B5E4C] text-white text-xs hover:bg-[#574C3D]">
+            儲存項目
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 個人設定視窗 -->
+  <div id="personal-settings-modal" class="hidden fixed inset-0 top-10 bg-[#3E3A35]/40 z-40 flex items-center justify-center p-4">
+    <div class="bg-[#FAF8F4] border border-[#D4C8B4] rounded-2xl shadow-2xl w-full max-w-lg p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-[#DFD4C1] pb-3">
+        <h3 class="text-base text-[#3E3A35]">個人設定</h3>
+        <button onclick="closePersonalSettings()" class="text-[#7A6F5D] hover:text-[#3E3A35]">✕</button>
+      </div>
+      <div id="personal-settings-body" class="space-y-4"></div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-[#DFD4C1]">
+        <button onclick="closePersonalSettings()" class="px-4 py-2 rounded-xl border border-[#D4C8B4] text-xs text-[#5C5346]">取消</button>
+        <button onclick="savePersonalSettings()" class="px-5 py-2 rounded-xl bg-[#6B5E4C] text-white text-xs hover:bg-[#574C3D]">儲存設定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 管理權限中心：身分審核與全體成員設定總覽 -->
+  <div id="manager-center-modal" class="hidden fixed inset-0 top-10 bg-[#3E3A35]/40 z-40 flex items-center justify-center p-4">
+    <div class="bg-[#FAF8F4] border border-[#D4C8B4] rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-white border-b border-[#DFD4C1] flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base text-[#3E3A35]">管理權限中心 · 身分審核與全體成員設定總覽</h3>
+          <p class="text-xs text-[#7A6F5D]">僅家儀、子涵可檢視所有人的提醒偏好、Email 與色框選擇</p>
+        </div>
+        <button onclick="closeManagerCenter()" class="text-[#7A6F5D] hover:text-[#3E3A35]">✕</button>
+      </div>
+      <div id="manager-center-body" class="flex-1 overflow-y-auto p-6 space-y-6"></div>
+    </div>
+  </div>
+
+  <!-- 5. Email 提醒發送模擬視窗 -->
+  <div id="email-modal" class="hidden fixed inset-0 top-10 bg-[#3E3A35]/40 z-40 flex items-center justify-center p-4">
+    <div class="bg-[#FAF8F4] border border-[#D4C8B4] rounded-2xl shadow-2xl w-full max-w-lg p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-[#DFD4C1] pb-3">
+        <h3 class="text-base text-[#3E3A35]">發送截止日期 Email 提醒</h3>
+        <button onclick="closeEmailModal()" class="text-[#7A6F5D] hover:text-[#3E3A35]">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-[#5C5346] mb-1">收件人（負責人信箱）</label>
+          <input type="email" id="email-to" class="w-full px-3 py-2 rounded-xl border border-[#D4C8B4] bg-white" />
+        </div>
+        <div>
+          <label class="block text-[#5C5346] mb-1">提醒時間階段範本</label>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="applyEmailTemplate('created')" class="px-2.5 py-1 rounded-lg bg-white border border-[#D4C8B4] hover:bg-[#F4EFE6]">設置當天通知</button>
+            <button onclick="applyEmailTemplate('before3')" class="px-2.5 py-1 rounded-lg bg-white border border-[#D4C8B4] hover:bg-[#F4EFE6]">到期日前三天</button>
+            <button onclick="applyEmailTemplate('due')" class="px-2.5 py-1 rounded-lg bg-white border border-[#D4C8B4] hover:bg-[#F4EFE6]">到期日當天催辦</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[#5C5346] mb-1">信件主旨</label>
+          <input type="text" id="email-subject" class="w-full px-3 py-2 rounded-xl border border-[#D4C8B4] bg-white" />
+        </div>
+        <div>
+          <label class="block text-[#5C5346] mb-1">信件內容</label>
+          <textarea id="email-body" rows="4" class="w-full px-3 py-2 rounded-xl border border-[#D4C8B4] bg-white"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-between items-center pt-2 border-t border-[#DFD4C1]">
+        <a id="email-mailto-link" href="#" class="text-xs text-[#6B5E4C] underline">開啟本機郵件軟體寄送</a>
+        <div class="flex gap-2">
+          <button onclick="closeEmailModal()" class="px-4 py-2 rounded-xl border border-[#D4C8B4] text-xs text-[#5C5346]">取消</button>
+          <button onclick="confirmSendEmail()" class="px-4 py-2 rounded-xl bg-[#6B5E4C] text-white text-xs hover:bg-[#574C3D]">系統發送提醒</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右上角即時 Toast 提醒容器 -->
+  <div id="toast-container" class="fixed top-14 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    const PR_MEMBERS = [
+      { name: '家儀', isManager: true,  bg: '#E8C5C5', border: '#C99696', text: '#5A2E2E' },
+      { name: '子涵', isManager: true,  bg: '#EDD3BE', border: '#CFA684', text: '#5C3B21' },
+      { name: '祐琦', isManager: false, bg: '#EFE3BE', border: '#CDBE86', text: '#574A1E' },
+      { name: '佳峻', isManager: false, bg: '#C9DEC9', border: '#97B897', text: '#294729' },
+      { name: '昀庭', isManager: false, bg: '#C4DFDF', border: '#8EB8B8', text: '#234747' },
+      { name: '華萱', isManager: false, bg: '#C6D4E8', border: '#92A8C9', text: '#263854' },
+      { name: '梓茗', isManager: false, bg: '#CCC9E6', border: '#9B96C4', text: '#312D57' },
+      { name: '儀軒', isManager: false, bg: '#DFCBE3', border: '#B696BD', text: '#492B4F' }
+    ];
+
+    const GRAY_THEMES = {
+      light:  { label: '淺灰', bg: '#F2F2F2', border: '#D4D4D4', text: '#404040' },
+      medium: { label: '中灰', bg: '#DEDEDE', border: '#B0B0B0', text: '#2B2B2B' },
+      dark:   { label: '深灰', bg: '#C7C7C7', border: '#8C8C8C', text: '#1F1F1F' }
+    };
+
+    const REMINDER_OPTIONS = [
+      { key: 'created', label: '設置當天' },
+      { key: 'before3', label: '到期日前三天' },
+      { key: 'before1', label: '到期日前一天' },
+      { key: 'due',     label: '到期日當天' }
+    ];
+
+    function getRelativeDateTime(daysOffset, hour = 18) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysOffset);
+      d.setHours(hour, 0, 0, 0);
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:00`;
+    }
+
+    let memberProfiles = {
+      '家儀': { roleType: 'pr', dept: '文宣部', name: '家儀', email: 'jiayi.pr@devc.org', reminders: ['created', 'before3', 'due'], grayShade: 'light' },
+      '子涵': { roleType: 'pr', dept: '文宣部', name: '子涵', email: 'zihan.pr@devc.org', reminders: ['created', 'before3', 'due'], grayShade: 'light' },
+      '祐琦': { roleType: 'pr', dept: '文宣部', name: '祐琦', email: 'youqi.pr@devc.org', reminders: ['before3', 'due'], grayShade: 'light' },
+      '佳峻': { roleType: 'pr', dept: '文宣部', name: '佳峻', email: 'jiajun.pr@devc.org', reminders: ['created', 'due'], grayShade: 'light' },
+      '昀庭': { roleType: 'pr', dept: '文宣部', name: '昀庭', email: 'yunting.pr@devc.org', reminders: ['created', 'before3', 'due'], grayShade: 'light' },
+      '華萱': { roleType: 'pr', dept: '文宣部', name: '華萱', email: 'huaxuan.pr@devc.org', reminders: ['before3', 'before1', 'due'], grayShade: 'light' },
+      '梓茗': { roleType: 'pr', dept: '文宣部', name: '梓茗', email: 'ziming.pr@devc.org', reminders: ['created', 'due'], grayShade: 'light' },
+      '儀軒': { roleType: 'pr', dept: '文宣部', name: '儀軒', email: 'yixuan.pr@devc.org', reminders: ['created', 'before3', 'due'], grayShade: 'light' },
+      '總籌-陳柏宇': { roleType: 'other', dept: '總籌', name: '陳柏宇', email: 'chief@devc.org', reminders: ['due'], grayShade: 'medium' },
+      '活動-林品妍': { roleType: 'other', dept: '活動', name: '林品妍', email: 'activity@devc.org', reminders: ['due'], grayShade: 'light' }
+    };
+
+    let tasks = [
+      {
+        id: 'T-101',
+        title: '期初社員大會主視覺海報與橫幅',
+        status: 'in_progress',
+        assignee: '祐琦',
+        requester: '總籌 · 陳柏宇',
+        createdAt: getRelativeDateTime(0, 10),
+        deadline: getRelativeDateTime(3, 18),
+        igNeeded: 'yes',
+        igTime: getRelativeDateTime(4, 20),
+        briefName: '期初大會視覺文案需求.docx',
+        briefUrl: 'https://docs.google.com/document/d/example1',
+        finalName: '',
+        finalUrl: ''
+      },
+      {
+        id: 'T-102',
+        title: '文化工作坊講師介紹 IG 輪播貼文',
+        status: 'in_progress',
+        assignee: '佳峻',
+        requester: '文化部 · 吳欣怡',
+        createdAt: getRelativeDateTime(-1, 14),
+        deadline: getRelativeDateTime(0, 21),
+        igNeeded: 'yes',
+        igTime: getRelativeDateTime(1, 19),
+        briefName: '講師經歷與照片雲端.docx',
+        briefUrl: 'https://drive.google.com/drive/folders/example2',
+        finalName: '',
+        finalUrl: ''
+      },
+      {
+        id: 'T-103',
+        title: '營隊報名倒數限時動態模板',
+        status: 'completed',
+        assignee: '家儀',
+        requester: '活動 · 林品妍',
+        createdAt: getRelativeDateTime(-5, 11),
+        deadline: getRelativeDateTime(-1, 17),
+        igNeeded: 'no',
+        igTime: '',
+        briefName: '',
+        briefUrl: 'https://notion.so/devc-camp-brief',
+        finalName: '營隊倒數模板定稿.pdf',
+        finalUrl: 'https://drive.google.com/file/d/final103'
+      }
+    ];
+
+    let pendingClaims = [
+      { id: 'C-01', roleType: 'other', dept: '文化部', name: '吳欣怡', email: 'culture.wu@devc.org', status: 'pending', time: '10 分鐘前' }
+    ];
+
+    let chatMessages = [
+      { id: 'M-1', author: '家儀', badgeBg: '#E8C5C5', badgeText: '#5A2E2E', time: '今天 10:15', text: '大家早安！這週五的視覺排程都更新在總覽囉，有問題隨時在這裡討論～' },
+      { id: 'M-2', author: '祐琦', badgeBg: '#EFE3BE', badgeText: '#574A1E', time: '今天 10:22', text: '@家儀 收到！期初海報草稿今天下午會先傳上來給大家看。' }
+    ];
+
+    let forumPosts = [
+      {
+        id: 'F-1',
+        title: '【規範討論】本學期 IG 貼文封面統一字級與留白比例確認',
+        author: '子涵',
+        badgeBg: '#EDD3BE',
+        badgeText: '#5C3B21',
+        time: '昨天 21:30',
+        content: '為了讓版面更有一致性，建議主標題統一留白 15% 邊距，請 @所有人 有空時幫忙確認看看是否順眼！',
+        replies: [
+          { author: '昀庭', badgeBg: '#C4DFDF', badgeText: '#234747', time: '今天 09:40', text: '@子涵 我覺得很棒，手機版預覽也不會被裁切到！' }
+        ]
+      }
+    ];
+
+    let notifications = [
+      { id: 'N-1', title: '到期日當天提醒', desc: '「文化工作坊講師介紹 IG 輪播貼文」將於今日 21:00 到期（負責人：佳峻）', unread: true, targetView: 'overview' },
+      { id: 'N-2', title: '到期日前三天提醒', desc: '「期初社員大會主視覺海報與橫幅」距離截止日尚餘 3 天（負責人：祐琦）', unread: true, targetView: 'overview' }
+    ];
+
+    let currentUser = {
+      profileKey: '家儀',
+      roleType: 'pr',
+      dept: '文宣部',
+      name: '家儀',
+      email: 'jiayi.pr@devc.org',
+      isManager: true
+    };
+    let rotationIndex = 2;
+    let currentView = 'overview';
+    let currentFilter = 'all';
+    let memberFilter = null;
+    let sidebarCollapsed = false;
+    let drawerFullscreen = false;
+    let activeEmailTaskId = null;
+
+    function getPrStyle(name) {
+      return PR_MEMBERS.find(m => m.name === name) || { name, isManager: false, bg: '#EAE2D3', border: '#C8BBA6', text: '#3E3A35' };
+    }
+
+    function formatDateTimeSingleLine(dtStr) {
+      if (!dtStr) return '未設定';
+      const [datePart, timePart] = dtStr.split('T');
+      if (!datePart) return dtStr;
+      const [, m, d] = datePart.split('-');
+      return `${m}/${d} ${timePart || ''}`.trim();
+    }
+
+    function getDeadlineStatus(dtStr, status) {
+      if (status === 'completed') return { label: '已結案', cls: 'bg-[#E6EFE6] text-[#2E5A2E] border-[#B8D4B8]' };
+      if (!dtStr) return { label: '無期限', cls: 'bg-[#F4EFE6] text-[#7A6F5D] border-[#DFD4C1]' };
+      const now = new Date();
+      const due = new Date(dtStr);
+      const diffHours = (due - now) / (1000 * 60 * 60);
+      if (diffHours < 0) return { label: '已逾期', cls: 'bg-[#F9E6E6] text-[#9E3B3B] border-[#E0B4B4]' };
+      if (diffHours <= 24) return { label: '今日到期', cls: 'bg-[#FDF0E1] text-[#A65E1E] border-[#E6C7A3]' };
+      const diffDays = Math.ceil(diffHours / 24);
+      if (diffDays <= 3) return { label: `剩 ${diffDays} 天`, cls: 'bg-[#FBF5DF] text-[#8C6D1F] border-[#E3D39E]' };
+      return { label: `剩 ${diffDays} 天`, cls: 'bg-[#F4EFE6] text-[#6B5E4C] border-[#D4C8B4]' };
+    }
+
+    function computeThreeStageDates(createdStr, deadlineStr) {
+      const created = createdStr ? formatDateTimeSingleLine(createdStr).split(' ')[0] : '今日';
+      if (!deadlineStr) return { created, before3: '-', due: '-' };
+      const dueObj = new Date(deadlineStr);
+      const b3Obj = new Date(dueObj);
+      b3Obj.setDate(b3Obj.getDate() - 3);
+      const pad = n => String(n).padStart(2, '0');
+      const before3 = `${pad(b3Obj.getMonth() + 1)}/${pad(b3Obj.getDate())}`;
+      const due = `${pad(dueObj.getMonth() + 1)}/${pad(dueObj.getDate())}`;
+      return { created, before3, due };
+    }
+
+    function showToast(title, message) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto w-80 bg-white border border-[#D4C8B4] shadow-lg rounded-xl p-3.5 transition-all';
+      el.innerHTML = `
+        <div class="text-xs text-[#6B5E4C] flex items-center justify-between">
+          <span>🔔 ${title}</span>
+          <button onclick="this.parentElement.parentElement.remove()" class="text-[#9E927E] hover:text-[#3E3A35]">✕</button>
+        </div>
+        <div class="text-xs text-[#3E3A35] mt-1 leading-relaxed">${message}</div>
+      `;
+      container.appendChild(el);
+      setTimeout(() => {
+        if (el.parentElement) el.remove();
+      }, 5000);
+    }
+
+    function openIdentityGate() {
+      document.getElementById('identity-gate-modal').classList.remove('hidden');
+      document.getElementById('gate-passcode-1').value = '';
+      document.getElementById('stage1-msg').classList.add('hidden');
+      document.getElementById('stage2-roles').classList.add('hidden');
+      document.getElementById('form-gate-pr').classList.add('hidden');
+      document.getElementById('form-gate-other').classList.add('hidden');
+    }
+
+    function verifyStage1() {
+      const val = document.getElementById('gate-passcode-1').value.trim();
+      if (val === '我愛ISV') {
+        document.getElementById('stage1-msg').classList.add('hidden');
+        document.getElementById('stage2-roles').classList.remove('hidden');
+      } else {
+        document.getElementById('stage1-msg').classList.remove('hidden');
+      }
+    }
+
+    function selectGateCategory(cat) {
+      document.getElementById('card-cat-pr').classList.toggle('border-[#6B5E4C]', cat === 'pr');
+      document.getElementById('card-cat-pr').classList.toggle('bg-[#F4EFE6]', cat === 'pr');
+      document.getElementById('card-cat-other').classList.toggle('border-[#6B5E4C]', cat === 'other');
+      document.getElementById('card-cat-other').classList.toggle('bg-[#F4EFE6]', cat === 'other');
+
+      document.getElementById('form-gate-pr').classList.toggle('hidden', cat !== 'pr');
+      document.getElementById('form-gate-other').classList.toggle('hidden', cat !== 'other');
+    }
+
+    function submitPrClaim() {
+      const name = document.getElementById('gate-pr-name').value;
+      const email = document.getElementById('gate-pr-email').value.trim();
+      const code2 = document.getElementById('gate-pr-passcode2').value.trim();
+      const errEl = document.getElementById('pr-claim-error');
+
+      if (!email) {
+        errEl.textContent = '請輸入通知用 Email。';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const isMgr = (name === '家儀' || name === '子涵');
+      const expectedCode = isMgr ? '波波力那貝貝魯多' : '霹靂卡霹靂拉拉';
+
+      if (code2 !== expectedCode) {
+        errEl.textContent = isMgr
+          ? '管理權限驗證碼錯誤，請輸入正確的專屬驗證碼。'
+          : '文宣部驗證碼錯誤，請重新確認。';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      memberProfiles[name].email = email;
+      currentUser = {
+        profileKey: name,
+        roleType: 'pr',
+        dept: '文宣部',
+        name,
+        email,
+        isManager: isMgr
+      };
+      document.getElementById('identity-gate-modal').classList.add('hidden');
+      syncUserUI();
+      showToast('身分認領成功', `歡迎 ${name} 進入工作區！`);
+    }
+
+    function submitOtherClaim() {
+      const dept = document.getElementById('gate-other-dept').value;
+      const name = document.getElementById('gate-other-name').value.trim();
+      const email = document.getElementById('gate-other-email').value.trim();
+      const errEl = document.getElementById('other-claim-error');
+
+      if (!name || !email) {
+        errEl.textContent = '請完整填寫你的名字與通知用 Email。';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      const key = `${dept}-${name}`;
+      if (!memberProfiles[key]) {
+        memberProfiles[key] = {
+          roleType: 'other',
+          dept,
+          name,
+          email,
+          reminders: ['due'],
+          grayShade: 'light'
+        };
+      } else {
+        memberProfiles[key].email = email;
+      }
+
+      pendingClaims.unshift({
+        id: 'C-' + Date.now(),
+        roleType: 'other',
+        dept,
+        name,
+        email,
+        status: 'pending',
+        time: '剛剛'
+      });
+
+      currentUser = {
+        profileKey: key,
+        roleType: 'other',
+        dept,
+        name,
+        email,
+        isManager: false
+      };
+      document.getElementById('identity-gate-modal').classList.add('hidden');
+      syncUserUI();
+      showToast('身分登記完成', `已以「${dept} · ${name}」身分進入，並同步送交管理員備查。`);
+    }
+
+    function quickSwitchRole(mode) {
+      document.getElementById('identity-gate-modal').classList.add('hidden');
+      if (mode === 'manager') {
+        const p = memberProfiles['家儀'];
+        currentUser = { profileKey: '家儀', roleType: 'pr', dept: '文宣部', name: p.name, email: p.email, isManager: true };
+      } else if (mode === 'member') {
+        const p = memberProfiles['祐琦'];
+        currentUser = { profileKey: '祐琦', roleType: 'pr', dept: '文宣部', name: p.name, email: p.email, isManager: false };
+      } else {
+        const p = memberProfiles['總籌-陳柏宇'];
+        currentUser = { profileKey: '總籌-陳柏宇', roleType: 'other', dept: p.dept, name: p.name, email: p.email, isManager: false };
+      }
+      if (!currentUser.isManager && currentFilter === 'ig_needed') {
+        currentFilter = 'all';
+      }
+      syncUserUI();
+    }
+
+    function syncUserUI() {
+      const profile = memberProfiles[currentUser.profileKey] || currentUser;
+      currentUser.name = profile.name;
+      currentUser.email = profile.email;
+
+      document.getElementById('sidebar-user-name').textContent = currentUser.name;
+      document.getElementById('sidebar-user-role').textContent = currentUser.roleType === 'pr'
+        ? (currentUser.isManager ? '文宣部 · 管理權限' : '文宣部員')
+        : `${currentUser.dept} · 部員`;
+
+      const avatarEl = document.getElementById('sidebar-avatar');
+      avatarEl.textContent = currentUser.name.slice(-1);
+      if (currentUser.roleType === 'pr') {
+        const st = getPrStyle(currentUser.name);
+        avatarEl.style.backgroundColor = st.bg;
+        avatarEl.style.borderColor = st.border;
+        avatarEl.style.color = st.text;
+      } else {
+        const g = GRAY_THEMES[profile.grayShade || 'light'];
+        avatarEl.style.backgroundColor = g.bg;
+        avatarEl.style.borderColor = g.border;
+        avatarEl.style.color = g.text;
+      }
+
+      document.getElementById('filter-ig_needed').classList.toggle('hidden', !currentUser.isManager);
+      document.getElementById('btn-manager-center').classList.toggle('hidden', !currentUser.isManager);
+
+      ['manager', 'member', 'other'].forEach(m => {
+        const btn = document.getElementById(`btn-role-${m}`);
+        const active = (m === 'manager' && currentUser.isManager) ||
+                       (m === 'member' && currentUser.roleType === 'pr' && !currentUser.isManager) ||
+                       (m === 'other' && currentUser.roleType === 'other');
+        btn.classList.toggle('bg-[#6B5E4C]', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('text-[#4A4238]', !active);
+      });
+
+      updateCounts();
+      renderNotifications();
+      renderWorkspace();
+    }
+
+    function toggleSidebar() {
+      sidebarCollapsed = !sidebarCollapsed;
+      const sidebar = document.getElementById('left-sidebar');
+      const labels = document.querySelectorAll('.sidebar-label');
+      const icon = document.getElementById('sidebar-toggle-icon');
+
+      if (sidebarCollapsed) {
+        sidebar.classList.remove('w-[235px]');
+        sidebar.classList.add('w-[68px]');
+        labels.forEach(el => el.classList.add('hidden'));
+        icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7" />';
+      } else {
+        sidebar.classList.remove('w-[68px]');
+        sidebar.classList.add('w-[235px]');
+        labels.forEach(el => el.classList.remove('hidden'));
+        icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />';
+      }
+    }
+
+    function switchView(view) {
+      currentView = view;
+      const titles = {
+        overview: '進度總覽',
+        list: '委託列表',
+        board: '委託狀態',
+        chat: '閒聊區',
+        forum: '討論區'
+      };
+      document.getElementById('main-view-title').textContent = titles[view] || '工作區';
+
+      document.querySelectorAll('.nav-item').forEach(el => {
+        el.classList.remove('bg-white', 'text-[#3E3A35]', 'border', 'border-[#D4C8B4]', 'shadow-sm');
+        el.classList.add('text-[#5C5346]');
+      });
+      const activeNav = document.getElementById(`nav-${view}`);
+      if (activeNav) {
+        activeNav.classList.add('bg-white', 'text-[#3E3A35]', 'border', 'border-[#D4C8B4]', 'shadow-sm');
+        activeNav.classList.remove('text-[#5C5346]');
+      }
+
+      renderWorkspace();
+    }
+
+    function setTaskFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-item').forEach(el => {
+        el.classList.remove('bg-[#E6DEC8]', 'text-[#3E3A35]');
+      });
+      const activeEl = document.getElementById(`filter-${filter}`);
+      if (activeEl) activeEl.classList.add('bg-[#E6DEC8]', 'text-[#3E3A35]');
+      if (currentView === 'chat' || currentView === 'forum') {
+        switchView('overview');
+      } else {
+        renderWorkspace();
+      }
+    }
+
+    function toggleMemberFilter(name) {
+      memberFilter = (memberFilter === name) ? null : name;
+      const tag = document.getElementById('active-member-filter-tag');
+      if (memberFilter) {
+        tag.classList.remove('hidden');
+        tag.classList.add('flex');
+        document.getElementById('active-member-filter-text').textContent = `篩選負責人：${memberFilter}`;
+      } else {
+        tag.classList.add('hidden');
+        tag.classList.remove('flex');
+      }
+      renderWorkspace();
+    }
+
+    function clearMemberFilter() {
+      memberFilter = null;
+      document.getElementById('active-member-filter-tag').classList.add('hidden');
+      document.getElementById('active-member-filter-tag').classList.remove('flex');
+      renderWorkspace();
+    }
+
+    function getFilteredTasks() {
+      return tasks.filter(t => {
+        if (memberFilter && t.assignee !== memberFilter) return false;
+        if (currentFilter === 'in_progress') return t.status === 'in_progress';
+        if (currentFilter === 'completed') return t.status === 'completed';
+        if (currentFilter === 'ig_needed') return currentUser.isManager && t.igNeeded === 'yes';
+        return true;
+      });
+    }
+
+    function updateCounts() {
+      document.getElementById('count-all').textContent = tasks.length;
+      document.getElementById('count-in_progress').textContent = tasks.filter(t => t.status === 'in_progress').length;
+      document.getElementById('count-completed').textContent = tasks.filter(t => t.status === 'completed').length;
+      document.getElementById('count-ig_needed').textContent = tasks.filter(t => t.igNeeded === 'yes').length;
+
+      const pendingCount = pendingClaims.filter(c => c.status === 'pending').length;
+      const badge = document.getElementById('pending-badge');
+      badge.textContent = pendingCount;
+      badge.classList.toggle('hidden', pendingCount === 0);
+    }
+
+    function advanceRotation() {
+      if (!currentUser.isManager) return;
+      rotationIndex = (rotationIndex + 1) % PR_MEMBERS.length;
+      const nextPerson = PR_MEMBERS[rotationIndex].name;
+      showToast('輪值已順延', `下一位輪值成員已更新為「${nextPerson}」。`);
+      renderWorkspace();
+    }
+
+    function renderWorkspace() {
+      const container = document.getElementById('workspace-content');
+      if (currentView === 'overview') {
+        container.innerHTML = renderRotationPanel() + renderTaskCardsGrid();
+      } else if (currentView === 'list') {
+        container.innerHTML = renderListView();
+      } else if (currentView === 'board') {
+        container.innerHTML = renderBoardView();
+      } else if (currentView === 'chat') {
+        container.innerHTML = renderChatView();
+      } else if (currentView === 'forum') {
+        container.innerHTML = renderForumView();
+      }
+    }
+
+    function renderRotationPanel() {
+      const nextMember = PR_MEMBERS[rotationIndex];
+      const cardsHtml = PR_MEMBERS.map((m, idx) => {
+        const isNext = idx === rotationIndex;
+        const isFiltered = memberFilter === m.name;
+        const count = tasks.filter(t => t.assignee === m.name && t.status === 'in_progress').length;
+        return `
+          <div onclick="toggleMemberFilter('${m.name}')"
+            style="background-color: ${m.bg}; border-color: ${isNext || isFiltered ? '#3E3A35' : m.border}; color: ${m.text};"
+            class="cursor-pointer rounded-xl p-3 border-2 transition relative flex flex-col justify-between ${isNext ? 'shadow-md ring-2 ring-[#6B5E4C]/30' : 'hover:opacity-95'}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-sm">${m.name}</span>
+              <span class="text-[11px] px-1.5 py-0.5 rounded-full bg-white/75">${count} 件</span>
+            </div>
+            <div class="mt-2 flex items-center justify-between">
+              ${isNext
+                ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-[#3E3A35] text-white">下一位輪值</span>`
+                : `<span class="text-[11px] opacity-75">點擊篩選</span>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <section class="bg-white rounded-2xl border border-[#DFD4C1] p-4 space-y-3 shadow-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <h2 class="text-sm text-[#3E3A35]">文宣部輪值追蹤 · 下一個輪到誰？</h2>
+              <span style="background-color:${nextMember.bg}; color:${nextMember.text}; border-color:${nextMember.border};"
+                class="px-3 py-0.5 rounded-full text-xs border">
+                下一位：${nextMember.name}
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openTaskDrawer('${nextMember.name}')"
+                class="px-3 py-1.5 rounded-xl bg-[#F4EFE6] border border-[#D4C8B4] text-xs text-[#3E3A35] hover:bg-[#EAE2D3] transition">
+                派案給 ${nextMember.name}
+              </button>
+              ${currentUser.isManager ? `
+                <button onclick="advanceRotation()"
+                  class="px-3 py-1.5 rounded-xl bg-[#6B5E4C] text-white text-xs hover:bg-[#574C3D] transition">
+                  順延下一位
+                </button>
+              ` : ''}
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
+            ${cardsHtml}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderTaskCardsGrid() {
+      const list = getFilteredTasks();
+      if (list.length === 0) {
+        return `<div class="bg-white rounded-2xl border border-[#DFD4C1] p-10 text-center text-sm text-[#7A6F5D]">目前沒有符合條件的委託項目</div>`;
+      }
+
+      const cards = list.map(t => {
+        const st = getPrStyle(t.assignee);
+        const dueBadge = getDeadlineStatus(t.deadline, t.status);
+        const stages = computeThreeStageDates(t.createdAt, t.deadline);
+
+        return `
+          <div style="background-color: ${st.bg}; border-color: ${st.border};"
+            class="rounded-2xl border-2 p-4 space-y-3 shadow-xs transition hover:shadow-md">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div class="space-y-1 min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-[11px] px-2 py-0.5 rounded-md bg-white/80 text-[#5C5346]">${t.id}</span>
+                  <h3 onclick="openTaskDrawer(null, '${t.id}')" style="color: ${st.text};"
+                    class="text-base cursor-pointer hover:underline truncate">${t.title}</h3>
+                </div>
+                <div class="text-xs text-[#4A4238]/85">委託人：${t.requester}</div>
+              </div>
+
+              <div class="flex items-center gap-5 shrink-0 flex-wrap">
+                <div class="px-3 py-1.5 rounded-xl bg-white/85 border border-black/10 text-xs flex items-center gap-1.5 whitespace-nowrap">
+                  <span class="text-[#7A6F5D]">負責人：</span>
+                  <span style="color: ${st.text};">${t.assignee}</span>
+                </div>
+
+                <div class="px-3 py-1.5 rounded-xl bg-white/90 border border-black/10 text-xs flex items-center gap-2 whitespace-nowrap">
+                  <span class="text-[#5C5346]">截止：${formatDateTimeSingleLine(t.deadline)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] border ${dueBadge.cls}">${dueBadge.label}</span>
+                </div>
+              </div>
+            </div>
+
+            ${currentUser.isManager && t.igNeeded === 'yes' ? `
+              <div class="px-3 py-1.5 rounded-xl bg-white/80 border border-[#DFC2CC] text-xs text-[#8A4F63] inline-flex items-center gap-2 whitespace-nowrap">
+                <span>📸 需 IG 發文（通知子涵）</span>
+                <span>· 預計發文時間：${formatDateTimeSingleLine(t.igTime)}</span>
+              </div>
+            ` : ''}
+
+            <div class="bg-white/95 rounded-xl p-3 border border-black/5 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div class="flex flex-wrap items-center gap-2 text-[11px] text-[#5C5346]">
+                <span class="px-2 py-0.5 rounded-md bg-[#FAF8F4] border border-[#DFD4C1]">① 設置當天：${stages.created}</span>
+                <span class="px-2 py-0.5 rounded-md bg-[#FAF8F4] border border-[#DFD4C1]">② 前三天：${stages.before3}</span>
+                <span class="px-2 py-0.5 rounded-md bg-[#FAF8F4] border border-[#DFD4C1]">③ 到期當天：${stages.due}</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                ${(t.briefName || t.briefUrl) ? `
+                  <a href="${t.briefUrl || '#'}" target="_blank" onclick="${!t.briefUrl ? `alert('說明檔案：${t.briefName}'); return false;` : ''}"
+                    class="px-2.5 py-1 rounded-lg bg-[#FAF8F4] border border-[#D4C8B4] text-[#4A4238] hover:bg-[#F4EFE6]">
+                    📄 說明檔
+                  </a>
+                ` : ''}
+                ${(t.finalName || t.finalUrl) ? `
+                  <a href="${t.finalUrl || '#'}" target="_blank" onclick="${!t.finalUrl ? `alert('完成檔案：${t.finalName}'); return false;` : ''}"
+                    class="px-2.5 py-1 rounded-lg bg-[#EEF5EE] border border-[#B8D4B8] text-[#2E5A2E] hover:opacity-90">
+                    📑 完成檔
+                  </a>
+                ` : ''}
+
+                <button onclick="toggleTaskStatus('${t.id}')"
+                  class="px-2.5 py-1 rounded-lg border transition ${t.status === 'completed'
+                    ? 'bg-[#E6EFE6] border-[#B8D4B8] text-[#2E5A2E]'
+                    : 'bg-[#FAF8F4] border-[#D4C8B4] text-[#5C5346] hover:bg-[#F4EFE6]'}">
+                  ${t.status === 'completed' ? '✓ 已完成' : '● 進行中'}
+                </button>
+
+                <button onclick="openEmailModal('${t.id}')" title="發送 Email 提醒"
+                  class="px-2.5 py-1 rounded-lg bg-[#F4EFE6] border border-[#D4C8B4] text-[#4A4238] hover:bg-[#EAE2D3]">
+                  ✉️ 提醒
+                </button>
+
+                <button onclick="openTaskDrawer(null, '${t.id}')"
+                  class="px-2.5 py-1 rounded-lg bg-[#6B5E4C] text-white hover:bg-[#574C3D]">
+                  編輯
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `<section class="space-y-3">${cards}</section>`;
+    }
+
+    function renderListView() {
+      const list = getFilteredTasks();
+      const rows = list.map(t => {
+        const st = getPrStyle(t.assignee);
+        const dueBadge = getDeadlineStatus(t.deadline, t.status);
+        return `
+          <tr class="border-b border-[#EFE8DA] hover:bg-[#FAF8F4]">
+            <td class="py-3 px-4">
+              <div onclick="openTaskDrawer(null, '${t.id}')" class="text-sm text-[#3E3A35] cursor-pointer hover:underline">${t.title}</div>
+              <div class="text-[11px] text-[#7A6F5D]">委託人：${t.requester}</div>
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap">
+              <span style="background-color:${st.bg}; color:${st.text}; border-color:${st.border};"
+                class="px-3 py-1 rounded-full text-xs border">${t.assignee}</span>
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap text-xs">
+              <div class="inline-flex items-center gap-2">
+                <span>${formatDateTimeSingleLine(t.deadline)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] border ${dueBadge.cls}">${dueBadge.label}</span>
+              </div>
+            </td>
+            ${currentUser.isManager ? `
+              <td class="py-3 px-4 whitespace-nowrap text-xs text-[#8A4F63]">
+                ${t.igNeeded === 'yes' ? `是（${formatDateTimeSingleLine(t.igTime)}）` : '否'}
+              </td>
+            ` : ''}
+            <td class="py-3 px-4 whitespace-nowrap text-xs">
+              <button onclick="toggleTaskStatus('${t.id}')"
+                class="px-2.5 py-1 rounded-lg border ${t.status === 'completed'
+                  ? 'bg-[#E6EFE6] border-[#B8D4B8] text-[#2E5A2E]'
+                  : 'bg-[#FAF8F4] border-[#D4C8B4] text-[#5C5346]'}">
+                ${t.status === 'completed' ? '已完成' : '進行中'}
+              </button>
+            </td>
+            <td class="py-3 px-4 whitespace-nowrap text-xs text-right space-x-1.5">
+              <button onclick="openEmailModal('${t.id}')" class="px-2.5 py-1 rounded-lg bg-[#F4EFE6] border border-[#D4C8B4]">✉️ 提醒</button>
+              <button onclick="openTaskDrawer(null, '${t.id}')" class="px-2.5 py-1 rounded-lg bg-[#6B5E4C] text-white">編輯</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="bg-white rounded-2xl border border-[#DFD4C1] overflow-x-auto shadow-xs">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#F4EFE6] border-b border-[#DFD4C1] text-xs text-[#5C5346]">
+                <th class="py-3 px-4">項目 / 委託人</th>
+                <th class="py-3 px-4">負責人</th>
+                <th class="py-3 px-4">截止日期</th>
+                ${currentUser.isManager ? `<th class="py-3 px-4">IG 發文排程</th>` : ''}
+                <th class="py-3 px-4">狀態</th>
+                <th class="py-3 px-4 text-right">操作</th>
+              </tr>
+            </thead>
+            <tbody>${rows || `<tr><td colspan="6" class="py-8 text-center text-xs text-[#7A6F5D]">尚無委託資料</td></tr>`}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderBoardView() {
+      const list = getFilteredTasks();
+      const cols = [
+        { key: 'in_progress', title: '進行中', items: list.filter(t => t.status === 'in_progress') },
+        { key: 'completed',   title: '已完成', items: list.filter(t => t.status === 'completed') }
+      ];
+
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          ${cols.map(col => `
+            <div class="bg-[#F4EFE6] rounded-2xl border border-[#DFD4C1] p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm text-[#3E3A35]">${col.title}</h3>
+                <span class="px-2 py-0.5 rounded-full bg-white text-xs text-[#5C5346]">${col.items.length}</span>
+              </div>
+              <div class="space-y-3">
+                ${col.items.map(t => {
+                  const st = getPrStyle(t.assignee);
+                  const dueBadge = getDeadlineStatus(t.deadline, t.status);
+                  return `
+                    <div style="background-color:${st.bg}; border-color:${st.border};"
+                      class="rounded-xl border-2 p-3.5 space-y-2.5">
+                      <div onclick="openTaskDrawer(null, '${t.id}')" style="color:${st.text};"
+                        class="text-sm cursor-pointer hover:underline">${t.title}</div>
+                      <div class="text-xs text-[#4A4238]/85">委託人：${t.requester}</div>
+                      <div class="flex items-center justify-between gap-3 pt-1 flex-wrap">
+                        <span class="px-2.5 py-1 rounded-lg bg-white/85 text-xs whitespace-nowrap">負責人：${t.assignee}</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-white/90 text-xs whitespace-nowrap">
+                          ${formatDateTimeSingleLine(t.deadline)} · ${dueBadge.label}
+                        </span>
+                      </div>
+                    </div>
+                  `;
+                }).join('') || `<div class="text-xs text-center py-6 text-[#7A6F5D]">此狀態尚無項目</div>`}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function getAllTaggableNames() {
+      const others = Object.values(memberProfiles)
+        .filter(p => p.roleType === 'other')
+        .map(p => p.name);
+      return ['所有人', ...PR_MEMBERS.map(m => m.name), ...others];
+    }
+
+    function insertMention(inputId, name) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      input.value = `${input.value} @${name} `.trimStart();
+      input.focus();
+    }
+
+    function processMentionsAndNotify(text, channelName) {
+      const allNames = getAllTaggableNames();
+      const mentioned = allNames.filter(n => text.includes(`@${n}`));
+      if (mentioned.length === 0) return;
+
+      if (mentioned.includes('所有人')) {
+        notifications.unshift({
+          id: 'N-' + Date.now(),
+          title: `${channelName} · @所有人 通知`,
+          desc: `${currentUser.name} 標記了所有人：「${text}」`,
+          unread: true,
+          targetView: channelName === '閒聊區' ? 'chat' : 'forum'
+        });
+        showToast('已發送 @所有人 雙重通知', `系統內通知已推播，並已寄送 Email 至全體成員信箱（${Object.keys(memberProfiles).length} 人）。`);
+      } else {
+        mentioned.forEach(targetName => {
+          const prof = Object.values(memberProfiles).find(p => p.name === targetName);
+          const email = prof ? prof.email : '成員信箱';
+          notifications.unshift({
+            id: 'N-' + Date.now() + Math.random(),
+            title: `${channelName} · @${targetName} 標記提醒`,
+            desc: `${currentUser.name} 標記了 ${targetName}：「${text}」`,
+            unread: true,
+            targetView: channelName === '閒聊區' ? 'chat' : 'forum'
+          });
+          showToast(`已通知 @${targetName}`, `系統內通知已送出，並同步寄信至 ${email}。`);
+        });
+      }
+      renderNotifications();
+    }
+
+    function renderChatView() {
+      const tagsHtml = getAllTaggableNames().map(name => `
+        <button type="button" onclick="insertMention('chat-input', '${name}')"
+          class="px-2.5 py-1 rounded-full text-xs border border-[#D4C8B4] bg-[#FAF8F4] hover:bg-[#EAE2D3] text-[#4A4238] transition">
+          @${name}
+        </button>
+      `).join('');
+
+      const msgsHtml = chatMessages.map(m => `
+        <div class="bg-white rounded-2xl border border-[#DFD4C1] p-4 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span style="background-color:${m.badgeBg}; color:${m.badgeText};" class="px-2.5 py-0.5 rounded-full">${m.author}</span>
+            <span class="text-[#8C7F6A]">${m.time}</span>
+          </div>
+          <p class="text-sm text-[#3E3A35] leading-relaxed">${m.text}</p>
+        </div>
+      `).join('');
+
+      return `
+        <div class="max-w-3xl mx-auto space-y-4">
+          <div class="space-y-3">${msgsHtml}</div>
+          <div class="bg-white rounded-2xl border border-[#DFD4C1] p-4 space-y-3 shadow-xs">
+            <div class="flex flex-wrap gap-1.5">${tagsHtml}</div>
+            <div class="flex gap-2">
+              <input type="text" id="chat-input" placeholder="可 @所有人 或 @成員名字"
+                onkeydown="if(event.key==='Enter' && !event.isComposing) sendChatMessage()"
+                class="flex-1 px-3.5 py-2 rounded-xl border border-[#D4C8B4] bg-[#FAF8F4] text-sm focus:outline-none focus:border-[#6B5E4C]" />
+              <button onclick="sendChatMessage()" class="px-5 py-2 rounded-xl bg-[#6B5E4C] text-white text-sm hover:bg-[#574C3D]">
+                送出
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const st = currentUser.roleType === 'pr'
+        ? getPrStyle(currentUser.name)
+        : GRAY_THEMES[(memberProfiles[currentUser.profileKey] || {}).grayShade || 'light'];
+
+      chatMessages.push({
+        id: 'M-' + Date.now(),
+        author: currentUser.name,
+        badgeBg: st.bg,
+        badgeText: st.text,
+        time: '剛剛',
+        text
+      });
+      input.value = '';
+      processMentionsAndNotify(text, '閒聊區');
+      renderWorkspace();
+    }
+
+    function renderForumView() {
+      const tagsHtml = getAllTaggableNames().map(name => `
+        <button type="button" onclick="insertMention('forum-content-input', '${name}')"
+          class="px-2.5 py-1 rounded-full text-xs border border-[#D4C8B4] bg-[#FAF8F4] hover:bg-[#EAE2D3] text-[#4A4238] transition">
+          @${name}
+        </button>
+      `).join('');
+
+      const postsHtml = forumPosts.map(post => `
+        <div class="bg-white rounded-2xl border border-[#DFD4C1] p-5 space-y-3 shadow-xs">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="text-base text-[#3E3A35]">${post.title}</h3>
+            <div class="flex items-center gap-2 text-xs">
+              <span style="background-color:${post.badgeBg}; color:${post.badgeText};" class="px-2.5 py-0.5 rounded-full">${post.author}</span>
+              <span class="text-[#8C7F6A]">${post.time}</span>
+            </div>
+          </div>
+          <p class="text-sm text-[#4A4238] leading-relaxed">${post.content}</p>
+
+          <div class="pt-3 border-t border-[#F0EAE0] space-y-2">
+            ${post.replies.map(r => `
+              <div class="bg-[#FAF8F4] rounded-xl p-3 text-xs space-y-1">
+                <div class="flex items-center justify-between">
+                  <span style="background-color:${r.badgeBg}; color:${r.badgeText};" class="px-2 py-0.5 rounded-full">${r.author}</span>
+                  <span class="text-[#8C7F6A]">${r.time}</span>
+                </div>
+                <div class="text-[#3E3A35] text-sm">${r.text}</div>
+              </div>
+            `).join('')}
+
+            <div class="flex flex-wrap gap-1 pt-1">
+              ${getAllTaggableNames().map(n => `
+                <button type="button" onclick="insertMention('reply-input-${post.id}', '${n}')"
+                  class="px-2 py-0.5 rounded-full text-[11px] bg-[#FAF8F4] border border-[#DFD4C1] hover:bg-[#EAE2D3]">
+                  @${n}
+                </button>
+              `).join('')}
+            </div>
+            <div class="flex gap-2">
+              <input type="text" id="reply-input-${post.id}" placeholder="可 @所有人 或 @成員名字"
+                onkeydown="if(event.key==='Enter' && !event.isComposing) replyForumPost('${post.id}')"
+                class="flex-1 px-3 py-1.5 rounded-xl border border-[#D4C8B4] bg-[#FAF8F4] text-xs" />
+              <button onclick="replyForumPost('${post.id}')" class="px-3.5 py-1.5 rounded-xl bg-[#6B5E4C] text-white text-xs">
+                回覆
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        <div class="max-w-3xl mx-auto space-y-5">
+          <div class="bg-white rounded-2xl border border-[#DFD4C1] p-4 space-y-3 shadow-xs">
+            <div class="text-xs text-[#5C5346]">發起新討論串</div>
+            <input type="text" id="forum-title-input" placeholder="輸入討論主題標題..."
+              class="w-full px-3.5 py-2 rounded-xl border border-[#D4C8B4] bg-[#FAF8F4] text-sm" />
+            <div class="flex flex-wrap gap-1.5">${tagsHtml}</div>
+            <textarea id="forum-content-input" rows="2" placeholder="可 @所有人 或 @成員名字"
+              class="w-full px-3.5 py-2 rounded-xl border border-[#D4C8B4] bg-[#FAF8F4] text-sm"></textarea>
+            <div class="flex justify-end">
+              <button onclick="createForumPost()" class="px-5 py-2 rounded-xl bg-[#6B5E4C] text-white text-xs hover:bg-[#574C3D]">
+                發布討論
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-4">${postsHtml}</div>
+        </div>
+      `;
+    }
+
+    function createForumPost() {
+      const title = document.getElementById('forum-title-input').value.trim();
+      const content = document.getElementById('forum-content-input').value.trim();
+      if (!title || !content) return;
+
+      const st = currentUser.roleType === 'pr'
+        ? getPrStyle(currentUser.name)
+        : GRAY_THEMES[(memberProfiles[currentUser.profileKey] || {}).grayShade || 'light'];
+
+      forumPosts.unshift({
+        id: 'F-' + Date.now(),
+        title,
+        author: currentUser.name,
+        badgeBg: st.bg,
+        badgeText: st.text,
+        time: '剛剛',
+        content,
+        replies: []
+      });
+      processMentionsAndNotify(`${title}：${content}`, '討論區');
+      renderWorkspace();
+    }
+
+    function replyForumPost(postId) {
+      const input = document.getElementById(`reply-input-${postId}`);
+      const text = input.value.trim();
+      if (!text) return;
+      const post = forumPosts.find(p => p.id === postId);
+      if (!post) return;
+
+      const st = currentUser.roleType === 'pr'
+        ? getPrStyle(currentUser.name)
+        : GRAY_THEMES[(memberProfiles[currentUser.profileKey] || {}).grayShade || 'light'];
+
+      post.replies.push({
+        author: currentUser.name,
+        badgeBg: st.bg,
+        badgeText: st.text,
+        time: '剛剛',
+        text
+      });
+      processMentionsAndNotify(text, '討論區');
+      renderWorkspace();
+    }
+
+    function openTaskDrawer(defaultAssignee = null, taskId = null) {
+      drawerFullscreen = false;
+      applyDrawerSize();
+
+      document.getElementById('task-drawer-backdrop').classList.remove('hidden');
+
+      if (taskId) {
+        const t = tasks.find(item => item.id === taskId);
+        if (!t) return;
+        document.getElementById('drawer-title').textContent = `編輯項目 · ${t.id}`;
+        document.getElementById('task-id').value = t.id;
+        document.getElementById('task-title').value = t.title;
+        document.getElementById('task-status').value = t.status;
+        document.getElementById('task-assignee').value = t.assignee;
+        document.getElementById('task-deadline').value = t.deadline;
+        document.getElementById('task-requester').value = t.requester;
+        document.getElementById('task-ig-needed').value = t.igNeeded || 'no';
+        document.getElementById('task-ig-time').value = t.igTime || '';
+        document.getElementById('task-brief-url').value = t.briefUrl || '';
+        document.getElementById('task-final-url').value = t.finalUrl || '';
+        document.getElementById('current-brief-display').textContent = t.briefName ? `已附檔：${t.briefName}` : '';
+        document.getElementById('current-final-display').textContent = t.finalName ? `已附檔：${t.finalName}` : '';
+        document.getElementById('btn-delete-task').classList.remove('hidden');
+      } else {
+        document.getElementById('drawer-title').textContent = '新增項目';
+        document.getElementById('task-id').value = '';
+        document.getElementById('task-title').value = '';
+        document.getElementById('task-status').value = 'in_progress';
+        document.getElementById('task-assignee').value = defaultAssignee || PR_MEMBERS[rotationIndex].name;
+        document.getElementById('task-deadline').value = getRelativeDateTime(3, 18);
+        document.getElementById('task-requester').value = currentUser.roleType === 'other'
+          ? `${currentUser.dept} · ${currentUser.name}`
+          : currentUser.name;
+        document.getElementById('task-ig-needed').value = 'no';
+        document.getElementById('task-ig-time').value = '';
+        document.getElementById('task-brief-url').value = '';
+        document.getElementById('task-final-url').value = '';
+        document.getElementById('current-brief-display').textContent = '';
+        document.getElementById('current-final-display').textContent = '';
+        document.getElementById('btn-delete-task').classList.add('hidden');
+      }
+      document.getElementById('task-brief-file').value = '';
+      document.getElementById('task-final-file').value = '';
+      toggleIgDateInput();
+    }
+
+    function closeTaskDrawer() {
+      document.getElementById('task-drawer-backdrop').classList.add('hidden');
+    }
+
+    function toggleDrawerFullscreen() {
+      drawerFullscreen = !drawerFullscreen;
+      applyDrawerSize();
+    }
+
+    function applyDrawerSize() {
+      const panel = document.getElementById('task-drawer-panel');
+      const btn = document.getElementById('btn-drawer-fullscreen');
+      if (drawerFullscreen) {
+        panel.classList.remove('max-w-xl', 'border-l');
+        panel.classList.add('max-w-full');
+        btn.textContent = '🗗 還原側欄';
+      } else {
+        panel.classList.add('max-w-xl', 'border-l');
+        panel.classList.remove('max-w-full');
+        btn.textContent = '⛶ 放大全螢幕';
+      }
+    }
+
+    function toggleIgDateInput() {
+      const needed = document.getElementById('task-ig-needed').value === 'yes';
+      document.getElementById('task-ig-time-wrap').classList.toggle('hidden', !needed);
+    }
+
+    function saveTask() {
+      const id = document.getElementById('task-id').value;
+      const title = document.getElementById('task-title').value.trim();
+      const deadline = document.getElementById('task-deadline').value;
+      if (!title || !deadline) {
+        alert('請填寫項目名稱與截止日期！');
+        return;
+      }
+
+      const briefFile = document.getElementById('task-brief-file').files[0];
+      const finalFile = document.getElementById('task-final-file').files[0];
+      const existing = id ? tasks.find(t => t.id === id) : null;
+
+      const payload = {
+        id: id || ('T-' + (100 + tasks.length + 1)),
+        title,
+        status: document.getElementById('task-status').value,
+        assignee: document.getElementById('task-assignee').value,
+        requester: document.getElementById('task-requester').value.trim() || currentUser.name,
+        createdAt: existing ? existing.createdAt : getRelativeDateTime(0, new Date().getHours()),
+        deadline,
+        igNeeded: document.getElementById('task-ig-needed').value,
+        igTime: document.getElementById('task-ig-time').value,
+        briefName: briefFile ? briefFile.name : (existing ? existing.briefName : ''),
+        briefUrl: document.getElementById('task-brief-url').value.trim(),
+        finalName: finalFile ? finalFile.name : (existing ? existing.finalName : ''),
+        finalUrl: document.getElementById('task-final-url').value.trim()
+      };
+
+      if (payload.igNeeded === 'yes') {
+        const zihanEmail = (memberProfiles['子涵'] || {}).email || 'zihan.pr@devc.org';
+        notifications.unshift({
+          id: 'N-' + Date.now(),
+          title: 'IG 發文提醒（對象：子涵）',
+          desc: `項目「${payload.title}」需 IG 發文${payload.igTime ? `（預計 ${formatDateTimeSingleLine(payload.igTime)}）` : ''}，已提醒子涵。`,
+          unread: true,
+          targetView: 'overview'
+        });
+        renderNotifications();
+        showToast('已提醒子涵 IG 發文', `已於系統內與 Email（${zihanEmail}）通知子涵。`);
+      }
+
+      if (existing) {
+        Object.assign(existing, payload);
+        if (payload.igNeeded !== 'yes') showToast('項目已更新', `已儲存「${payload.title}」的變更。`);
+      } else {
+        tasks.unshift(payload);
+        const assigneeProf = memberProfiles[payload.assignee];
+        if (payload.igNeeded !== 'yes') {
+          showToast('已建立新項目並啟動提醒', `已通知負責人「${payload.assignee}」（${assigneeProf ? assigneeProf.email : ''}）。`);
+        }
+      }
+
+      closeTaskDrawer();
+      updateCounts();
+      renderWorkspace();
+    }
+
+    function deleteCurrentTask() {
+      const id = document.getElementById('task-id').value;
+      if (!id) return;
+      tasks = tasks.filter(t => t.id !== id);
+      closeTaskDrawer();
+      updateCounts();
+      renderWorkspace();
+    }
+
+    function toggleTaskStatus(id) {
+      const t = tasks.find(item => item.id === id);
+      if (!t) return;
+      t.status = t.status === 'completed' ? 'in_progress' : 'completed';
+      updateCounts();
+      renderWorkspace();
+    }
+
+    function openPersonalSettings() {
+      const profile = memberProfiles[currentUser.profileKey];
+      const body = document.getElementById('personal-settings-body');
+
+      if (profile.roleType === 'pr') {
+        const checks = REMINDER_OPTIONS.map(opt => {
+          const checked = (profile.reminders || []).includes(opt.key) ? 'checked' : '';
+          return `
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-white border border-[#DFD4C1] cursor-pointer text-xs">
+              <input type="checkbox" name="pref-reminder" value="${opt.key}" ${checked} class="accent-[#6B5E4C]" />
+              <span>${opt.label}</span>
+            </label>
+          `;
+        }).join('');
+
+        body.innerHTML = `
+          <div class="text-xs text-[#7A6F5D]">身分：文宣部 · ${profile.name}</div>
+          <div>
+            <label class="block text-xs text-[#5C5346] mb-1">更改通知用 Email</label>
+            <input type="email" id="setting-email" value="${profile.email}"
+              class="w-full px-3 py-2 rounded-xl border border-[#D4C8B4] bg-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-[#5C5346] mb-1.5">選擇偏好的截止日期提醒時間（可複選）</label>
+            <div class="grid grid-cols-2 gap-2">${checks}</div>
+          </div>
+        `;
+      } else {
+        const shadeRadios = Object.entries(GRAY_THEMES).map(([k, v]) => {
+          const checked = (profile.grayShade || 'light') === k ? 'checked' : '';
+          return `
+            <label style="background-color:${v.bg}; border-color:${v.border}; color:${v.text};"
+              class="flex items-center justify-center gap-2 p-3 rounded-xl border-2 cursor-pointer text-xs">
+              <input type="radio" name="pref-gray" value="${k}" ${checked} class="accent-[#3E3A35]" />
+              <span>${v.label}</span>
+            </label>
+          `;
+        }).join('');
+
+        body.innerHTML = `
+          <div class="text-xs text-[#7A6F5D]">所屬部門：${profile.dept}</div>
+          <div>
+            <label class="block text-xs text-[#5C5346] mb-1">更改顯示名字</label>
+            <input type="text" id="setting-name" value="${profile.name}"
+              class="w-full px-3 py-2 rounded-xl border border-[#D4C8B4] bg-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-[#5C5346] mb-1">更改通知用 Email</label>
+            <input type="email" id="setting-email" value="${profile.email}"
+              class="w-full px-3 py-2 rounded-xl border border-[#D4C8B4] bg-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-[#5C5346] mb-1.5">選擇代表色框（三種灰色）</label>
+            <div class="grid grid-cols-3 gap-2.5">${shadeRadios}</div>
+          </div>
+        `;
+      }
+
+      document.getElementById('personal-settings-modal').classList.remove('hidden');
+    }
+
+    function closePersonalSettings() {
+      document.getElementById('personal-settings-modal').classList.add('hidden');
+    }
+
+    function savePersonalSettings() {
+      const profile = memberProfiles[currentUser.profileKey];
+      const newEmail = document.getElementById('setting-email').value.trim();
+      if (!newEmail) {
+        alert('Email 不可為空！');
+        return;
+      }
+      profile.email = newEmail;
+
+      if (profile.roleType === 'pr') {
+        const selected = Array.from(document.querySelectorAll('input[name="pref-reminder"]:checked')).map(el => el.value);
+        profile.reminders = selected;
+      } else {
+        const newName = document.getElementById('setting-name').value.trim();
+        if (newName) profile.name = newName;
+        const selectedGray = document.querySelector('input[name="pref-gray"]:checked');
+        if (selectedGray) profile.grayShade = selectedGray.value;
+      }
+
+      closePersonalSettings();
+      syncUserUI();
+      showToast('個人設定已儲存', '你的偏好設定已更新，並同步更新至管理員總覽。');
+    }
+
+    function openManagerCenter() {
+      if (!currentUser.isManager) return;
+      const body = document.getElementById('manager-center-body');
+
+      const pendingHtml = pendingClaims.map(c => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-white border border-[#DFD4C1] text-xs">
+          <div>
+            <span class="text-[#3E3A35]">${c.dept} · ${c.name}</span>
+            <span class="text-[#7A6F5D] ml-2">${c.email}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            ${c.status === 'pending' ? `
+              <button onclick="approveClaim('${c.id}', true)" class="px-2.5 py-1 rounded-lg bg-[#E6EFE6] text-[#2E5A2E] border border-[#B8D4B8]">核准</button>
+              <button onclick="approveClaim('${c.id}', false)" class="px-2.5 py-1 rounded-lg bg-[#F9E6E6] text-[#9E3B3B] border border-[#E0B4B4]">駁回</button>
+            ` : `<span class="text-[#7A6F5D]">${c.status === 'approved' ? '✓ 已核准' : '✕ 已駁回'}</span>`}
+          </div>
+        </div>
+      `).join('');
+
+      const allRows = Object.values(memberProfiles).map(p => {
+        const reminderLabels = (p.reminders || [])
+          .map(k => (REMINDER_OPTIONS.find(o => o.key === k) || {}).label)
+          .filter(Boolean)
+          .join('、') || '無';
+        const grayLabel = p.roleType === 'other' ? (GRAY_THEMES[p.grayShade || 'light'].label) : '莫蘭迪專屬色';
+
+        return `
+          <tr class="border-b border-[#EFE8DA] text-xs">
+            <td class="py-2.5 px-3">${p.dept}</td>
+            <td class="py-2.5 px-3">${p.name}</td>
+            <td class="py-2.5 px-3 text-[#5C5346]">${p.email}</td>
+            <td class="py-2.5 px-3 text-[#6B5E4C]">${p.roleType === 'pr' ? reminderLabels : '-'}</td>
+            <td class="py-2.5 px-3">${grayLabel}</td>
+          </tr>
+        `;
+      }).join('');
+
+      body.innerHTML = `
+        <section class="space-y-2.5">
+          <h4 class="text-sm text-[#3E3A35]">一、身分認領審核</h4>
+          <div class="space-y-2">${pendingHtml || '<div class="text-xs text-[#7A6F5D]">目前無待審核申請</div>'}</div>
+        </section>
+
+        <section class="space-y-2.5">
+          <h4 class="text-sm text-[#3E3A35]">二、全體成員設定選擇總覽</h4>
+          <div class="bg-white rounded-xl border border-[#DFD4C1] overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-[#F4EFE6] border-b border-[#DFD4C1] text-xs text-[#5C5346]">
+                  <th class="py-2.5 px-3">部門</th>
+                  <th class="py-2.5 px-3">名字</th>
+                  <th class="py-2.5 px-3">Email</th>
+                  <th class="py-2.5 px-3">自選提醒時間</th>
+                  <th class="py-2.5 px-3">色框選擇</th>
+                </tr>
+              </thead>
+              <tbody>${allRows}</tbody>
+            </table>
+          </div>
+        </section>
+      `;
+
+      document.getElementById('manager-center-modal').classList.remove('hidden');
+    }
+
+    function closeManagerCenter() {
+      document.getElementById('manager-center-modal').classList.add('hidden');
+    }
+
+    function approveClaim(id, ok) {
+      const c = pendingClaims.find(item => item.id === id);
+      if (!c) return;
+      c.status = ok ? 'approved' : 'rejected';
+      updateCounts();
+      openManagerCenter();
+    }
+
+    function toggleNotificationPopover() {
+      document.getElementById('notif-popover').classList.toggle('hidden');
+    }
+
+    function renderNotifications() {
+      const unread = notifications.filter(n => n.unread).length;
+      const dot = document.getElementById('notif-unread-dot');
+      dot.textContent = unread;
+      dot.classList.toggle('hidden', unread === 0);
+
+      const listEl = document.getElementById('notif-list');
+      listEl.innerHTML = notifications.map(n => `
+        <div onclick="clickNotification('${n.id}')" class="p-3 hover:bg-[#FAF8F4] cursor-pointer ${n.unread ? 'bg-[#FDFBF7]' : ''}">
+          <div class="text-xs text-[#3E3A35] flex items-center justify-between">
+            <span>${n.title}</span>
+            ${n.unread ? '<span class="w-2 h-2 rounded-full bg-[#C97B7B]"></span>' : ''}
+          </div>
+          <div class="text-[11px] text-[#6B5E4C] mt-1 leading-relaxed">${n.desc}</div>
+        </div>
+      `).join('');
+    }
+
+    function clickNotification(id) {
+      const n = notifications.find(item => item.id === id);
+      if (n) {
+        n.unread = false;
+        if (n.targetView) switchView(n.targetView);
+      }
+      document.getElementById('notif-popover').classList.add('hidden');
+      renderNotifications();
+    }
+
+    function markAllNotifsRead() {
+      notifications.forEach(n => n.unread = false);
+      renderNotifications();
+    }
+
+    function openEmailModal(taskId) {
+      activeEmailTaskId = taskId;
+      const t = tasks.find(item => item.id === taskId);
+      if (!t) return;
+      const prof = memberProfiles[t.assignee] || {};
+      document.getElementById('email-to').value = prof.email || '';
+      applyEmailTemplate('before3');
+      document.getElementById('email-modal').classList.remove('hidden');
+    }
+
+    function closeEmailModal() {
+      document.getElementById('email-modal').classList.add('hidden');
+    }
+
+    function applyEmailTemplate(stage) {
+      const t = tasks.find(item => item.id === activeEmailTaskId);
+      if (!t) return;
+      const stageMap = {
+        created: '【設置當天通知】新項目已派發',
+        before3: '【到期日前三天提醒】項目即將到期',
+        due:     '【到期日當天提醒】項目今日截止'
+      };
+      const subject = `${stageMap[stage]}：${t.title}`;
+      const body = `嗨 ${t.assignee}：\n\n提醒你負責的委託「${t.title}」（委託人：${t.requester}）截止時間為 ${formatDateTimeSingleLine(t.deadline)}。\n請留意製作進度並於完成後上傳檔案，謝謝！`;
+
+      document.getElementById('email-subject').value = subject;
+      document.getElementById('email-body').value = body;
+
+      const to = document.getElementById('email-to').value;
+      document.getElementById('email-mailto-link').href =
+        `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    }
+
+    function confirmSendEmail() {
+      const to = document.getElementById('email-to').value.trim();
+      const subject = document.getElementById('email-subject').value.trim();
+      closeEmailModal();
+      showToast('Email 提醒已寄出', `已成功發送「${subject}」至 ${to}。`);
+    }
+
+    syncUserUI();
+  </script>
+</body>
+</html>
